@@ -1,9 +1,8 @@
-import { ERC20, Account } from "generated";
-import { OFFSET, ZERO_ADDRESS } from "./constants";
-import { startOfHourFromTimestamp } from "./utils";
-import { start } from "repl";
+import { indexer } from "envio";
+import { OFFSET, ZERO_ADDRESS } from "../constants";
+import { startOfHourFromTimestamp } from "../utils";
 
-ERC20.Transfer.handler(async ({ event, context }) => {
+indexer.onEvent({ contract: "ERC20", event: "Transfer" }, async ({ event, context }) => {
   // Track balances for sender and receiver
   const fromAddress = event.params.from;
   const toAddress = event.params.to;
@@ -78,14 +77,14 @@ ERC20.Transfer.handler(async ({ event, context }) => {
 
     // delete old mints
     const oldMintEntities =
-      await context.Mints.getWhere.deleteIndex.lt(deleteIndex);
+      await context.Mints.getWhere({ deleteIndex: { _lt: deleteIndex } });
     for (const oldMint of oldMintEntities) {
       context.Mints.deleteUnsafe(oldMint.id);
     }
 
     // delete old burns
     const oldBurnEntities =
-      await context.Burns.getWhere.deleteIndex.lt(deleteIndex);
+      await context.Burns.getWhere({ deleteIndex: { _lt: deleteIndex } });
     for (const oldBurn of oldBurnEntities) {
       context.Burns.deleteUnsafe(oldBurn.id);
     }
